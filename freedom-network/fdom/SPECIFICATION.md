@@ -351,6 +351,82 @@ Pre-styled container (semantic box).
 
 ---
 
+### 3.9 Layout Elements (v2.0)
+
+#### `@grid`
+
+CSS Grid container. Renders as `<div class="fdom-grid">` with an inline
+`display:grid` style.
+
+| Attribute | Type | Effect |
+|-----------|------|--------|
+| `columns` | number or string | `grid-template-columns`; a number `n` becomes `repeat(n, minmax(0, 1fr))` |
+| `rows` | number or string | `grid-template-rows`; same rules as `columns` |
+| `gap` | number or string | `gap`; a number is emitted as `px` |
+| `class` | string | Extra CSS classes on the container |
+
+Track-list strings are restricted to a safe allowlist of CSS length/keyword
+characters; anything else is ignored.
+
+```fdom
+@grid {
+  columns = 2,
+  gap = "12px",
+  @card { title = "A", @paragraph { "Cell" } }
+}
+```
+
+#### `@grid-item`
+
+Grid child with explicit placement. `span` (or `column-span`) sets
+`grid-column: span n`; `row-span` sets `grid-row: span n`. Values below 1
+are ignored.
+
+```fdom
+@grid-item { span = 2, @paragraph { "Full row" } }
+```
+
+---
+
+### 3.10 Markdown Escape Syntax (v2.0)
+
+`@markdown` renders its raw string content through a small, safe Markdown
+subset: `#`-`######` headings, `-`/`1.` lists, `**bold**`, `*italic*`,
+`` `code` ``, fenced code blocks, and links restricted to the §7.4 URL
+rules (relative, `.freedom`, or `https://`). A backslash escapes Markdown
+metacharacters. Output is HTML-escaped throughout — raw HTML in the source
+is never passed through.
+
+```fdom
+@markdown { """
+## Rendered from Markdown
+
+- **bold**, *italic*, `code`
+- [Example](https://example.com)
+""" }
+```
+
+---
+
+### 3.11 Limited-Interaction Elements (v2.0)
+
+Interaction is limited to what declarative HTML can do — no scripts.
+
+#### `@details` / `@summary`
+
+Native collapsible block. `@details` renders `<details>`; `open = true`
+emits `<details open>`. A `@summary` child supplies the label; otherwise a
+`title` attribute is used.
+
+```fdom
+@details {
+  @summary { "Show the fine print" },
+  @paragraph { "Hidden until expanded." }
+}
+```
+
+---
+
 ## 4. Styling
 
 ### 4.1 Inline Styles
@@ -661,21 +737,64 @@ Identifier    = [a-zA-Z_][a-zA-Z0-9_-]*
 
 ---
 
-## 12. Version History
+## 12. Tooling and Diagnostics (v1.1/v2.0)
+
+These are library APIs of the `fdom` crate; the language itself is unchanged.
+
+### 12.1 Structured Diagnostics (v1.1)
+
+`FdomProcessor::parse_ast_checked` / `process_checked` /
+`process_with_diagnostics` return `Diagnostic` values with a stable code,
+severity, and a 1-based line/column `SourceSpan`. Codes: `FDOM001`–`FDOM003`
+(lexer), `FDOM101`–`FDOM107` (validation), `FDOM201`–`FDOM204` (parser).
+`Diagnostic::render` prints a snippet with a caret underline.
+
+Validation (`diagnostics::validate_document`) reports missing `@page`
+title, unknown elements, `@image` without `alt`, unsafe/missing `@link`
+href, heading-level skips, unknown themes, and `@field` without `name`.
+Error-severity findings make `process_checked` fail; `process` still
+renders with unsafe constructs neutralized.
+
+### 12.2 Element Registry and Plugins (v1.1/v2.0)
+
+`registry::ELEMENTS` is the single source of truth for the element library
+and drives both validation and `docs::generate_html_reference` /
+`generate_markdown_reference`. Custom tags parse as generic elements and
+render through a registered `ElementPlugin` via
+`FdomProcessor::process_with_plugins`; unregistered custom tags degrade to
+`<div data-fdom-tag="…">` and earn an `FDOM102` warning.
+
+### 12.3 Incremental Parsing (v2.0)
+
+`IncrementalParser` caches each top-level element by its source text.
+`apply_edit(start_byte, end_byte, replacement)` reuses unchanged subtrees
+(spans shifted to their new offsets) and reparses only edited chunks;
+unbalanced edits fall back to a full parse. The resulting AST always equals
+a full reparse.
+
+### 12.4 Source Maps (v2.0)
+
+`FdomProcessor::process_with_sourcemap` returns a `SourceMap` linking
+generated HTML positions back to source lines/columns, with JSON
+serialization for tooling.
+
+---
+
+## 13. Version History
 
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0 | 2026-02-25 | Initial release |
+| 1.1 | 2026-12-12 | Extended element registry, structured diagnostics with line numbers and snippets, document validation, documentation generator |
+| 2.0 | 2026-12-12 | `@grid`/`@grid-item` CSS Grid layout, `@markdown`, `@details`/`@summary`, plugin architecture, incremental parsing, source maps, `lang` document attribute |
 
 ---
 
-## 13. Future Extensions (v2.0)
+## 14. Future Extensions
 
-- Markdown escape syntax
-- CSS Grid layout system
-- Limited interactive elements (no execution)
-- Multi-language document support
-- Plugin system for domain-specific extensions
+- Richer declarative interactions beyond `<details>` (still no scripts)
+- Multi-language document variants and negotiation beyond the `lang` attribute
+- Sandboxed non-HTML plugin outputs (e.g. alternate render targets)
 
 ---
 

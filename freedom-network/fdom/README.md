@@ -208,24 +208,24 @@ Content-Security-Policy:
 - ✅ Security foundations
 - ✅ Basic element library
 
-### v1.1 (Planned)
-- [ ] Extended element library
-- [ ] Better error messages with line numbers
-- [ ] Performance optimizations
-- [ ] Documentation generator
+### v1.1 (Shipped)
+- ✅ Extended element library (`registry::ELEMENTS`, 40+ elements)
+- ✅ Better error messages with line numbers (`Diagnostic` + source snippets)
+- ✅ Performance optimizations (incremental parsing, O(log n) span lookup)
+- ✅ Documentation generator (`docs::generate_html_reference` / `generate_markdown_reference`)
 
-### v2.0 (Future)
-- [ ] CSS Grid layout system
-- [ ] Markdown escape syntax
-- [ ] Plugin architecture
-- [ ] Incremental parsing
-- [ ] Source maps for debugging
+### v2.0 (Shipped)
+- ✅ CSS Grid layout system (`@grid`, `@grid-item`)
+- ✅ Markdown escape syntax (`@markdown`)
+- ✅ Plugin architecture (`ElementPlugin`, `PluginRegistry`)
+- ✅ Incremental parsing (`IncrementalParser`)
+- ✅ Source maps for debugging (`process_with_sourcemap`)
 
 ## Contributing
 
 To extend .fdom:
 
-1. **Add new element**: Update `renderer.rs` with new tag handling
+1. **Add new element**: Register it in `registry.rs` and add rendering in `renderer.rs` (or ship it as an `ElementPlugin` without touching the crate)
 2. **Add lexer token**: Extend `lexer.rs` Token enum
 3. **Extend spec**: Update SPECIFICATION.md
 

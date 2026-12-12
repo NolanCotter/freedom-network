@@ -1,0 +1,63 @@
+@page {
+  title = "fdom v2.0 Features",
+  author = "Freedom Network",
+  description = "Grid layout, Markdown, collapsible details (no script)",
+  lang = "en",
+  theme = "dark"
+}
+
+@header {
+  @heading { "What's new in fdom 2.0" },
+  @nav {
+    @link { href = "index.fdom", text = "Home" },
+    @link { href = "guide.fdom", text = "Guide" }
+  }
+}
+
+@section {
+  @heading { "CSS Grid layout" },
+  @grid {
+    columns = 2,
+    gap = "12px",
+    @card {
+      title = "Card A",
+      @paragraph { "Grid items flow into two columns." }
+    },
+    @card {
+      title = "Card B",
+      @paragraph { "A wide item can span both columns:" }
+    },
+    @grid-item {
+      span = 2,
+      @paragraph { "This spans the full row." }
+    }
+  }
+}
+
+@section {
+  @heading { "Markdown escape syntax" },
+  @markdown { """
+## Rendered from Markdown
+
+- **bold**, *italic*, `code`, and \*literal stars\*
+- safe links only: [Example](https://example.com)
+""" }
+}
+
+@section {
+  @heading { "Limited interaction, no execution" },
+  @details {
+    @summary { "Show the fine print" },
+    @paragraph { "Native collapsible content — no JavaScript required." }
+  },
+  @form {
+    target = "subscribe.fdom",
+    method = "post",
+    @field { type = "email", name = "email", placeholder = "you@example.freedom" },
+    @button { text = "Subscribe" }
+  }
+}
+
+@footer {
+  @paragraph { "Rendered locally by the fdom crate; source maps and diagnostics are available via the library API." }
+}
